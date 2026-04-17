@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model User {
+  id             String @id @default(uuid())
+  firstName      String
+  lastName       String
+  email          String @unique
+  hashedPassword String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  jobs      Jobs[]
+}
+
+model Jobs {
+  id          String   @id @default(uuid())
+  companyName String
+  position    String
+  vacancy     String
+  appliedDate DateTime
+  status      String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId String
+  User   User   @relation(fields: [userId], references: [id])
+}
+
+model OTPCode {
+  id     String  @id @default(uuid())
+  code   String
+  target String
+  used   Boolean @default(false)
+
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+}
