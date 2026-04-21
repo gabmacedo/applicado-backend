@@ -15,13 +15,38 @@ export async function registerUserController(
   reply: FastifyReply,
 ) {
   try {
-    const { firstName, lastName, email, password } = request.body
-    if (!firstName || !lastName || !email || !password) {
+    const {
+      firstName,
+      lastName,
+      email,
+      password,
+      tipoVaga,
+      quantidadeAplicacoes,
+      organizacaoCandidaturas,
+    } = request.body
+
+    if (
+      !firstName ||
+      !lastName ||
+      !email ||
+      !password ||
+      !tipoVaga ||
+      !quantidadeAplicacoes ||
+      !organizacaoCandidaturas
+    ) {
       return reply
         .status(400)
         .send({ error: "Todos os campos são obrigatórios." })
     }
-    const user = await registerUserService(firstName, lastName, email, password)
+    const user = await registerUserService(
+      firstName,
+      lastName,
+      email,
+      password,
+      tipoVaga,
+      quantidadeAplicacoes,
+      organizacaoCandidaturas,
+    )
 
     const token = await reply.jwtSign({ userId: user.id }, { expiresIn: "1h" })
 

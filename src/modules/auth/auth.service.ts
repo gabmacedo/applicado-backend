@@ -1,6 +1,11 @@
 import { sendEmailOTP } from "../../lib/mailer.js"
 import { saveOTPCode, verifyOTPCode } from "../../lib/otp.js"
 import { prisma } from "../../lib/prisma.js"
+import {
+  OrganizacaoCandidaturas,
+  QuantidadeAplicacoes,
+  TipoVaga,
+} from "../../../generated/prisma/enums.js"
 import type { User } from "../../utils/types.js"
 import { hashPassword, comparePasswords } from "../../utils/utils.js"
 
@@ -13,21 +18,39 @@ export async function registerUserService(
   lastName: string,
   email: string,
   password: string,
-) {
+  tipoVaga: TipoVaga,
+  quantidadeAplicacoes: QuantidadeAplicacoes,
+  organizacaoCandidaturas: OrganizacaoCandidaturas,
+): Promise<User> {
   try {
     const emailAlreadyExists = await findUserByEmail(email)
     if (emailAlreadyExists) throw new Error("E-mail já utilizado.")
 
     const hashedPassword = await hashPassword(password)
 
-    return await prisma.user.create({
-      data: {
-        firstName,
-        lastName,
-        email,
-        hashedPassword,
-      },
+    const createdUser = await prisma.$transaction(async (prisma) => {
+      const user = await prisma.user.create({
+        data: {
+          firstName,
+          lastName,
+          email,
+          hashedPassword,
+        },
+      })
+
+      await prisma.userResearchForm.create({
+        data: {
+          tipoVaga,
+          quantidadeAplicacoes,
+          organizacaoCandidaturas,
+          userId: user.id,
+        },
+      })
+
+      return { user }
     })
+
+    return createdUser.user
   } catch (error) {
     throw new Error("Erro ao registrar usuário.")
   }
