@@ -1,3 +1,4 @@
+import "dotenv/config"
 import fastify from "fastify"
 import fjwt from "@fastify/jwt"
 import cookie from "@fastify/cookie"
