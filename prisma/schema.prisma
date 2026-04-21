@@ -7,6 +7,27 @@ datasource db {
   provider = "postgresql"
 }
 
+enum TipoVaga {
+  ESTAGIO
+  JUNIOR
+  PLENO
+  SENIOR
+  OUTROS
+}
+
+enum QuantidadeAplicacoes {
+  MIN // 1-5
+  MED // 6-10
+  MAX // 11-15
+  PLUS // 15+
+}
+
+enum OrganizacaoCandidaturas {
+  NAO
+  MANUAL
+  FERRAMENTAS
+}
+
 model User {
   id             String @id @default(uuid())
   firstName      String
@@ -14,9 +35,23 @@ model User {
   email          String @unique
   hashedPassword String
 
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  jobs              Jobs[]
+  userResearchForms UserResearchForm[]
+}
+
+model UserResearchForm {
+  id     String @id @default(uuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id])
+
+  tipoVaga                TipoVaga
+  quantidadeAplicacoes    QuantidadeAplicacoes
+  organizacaoCandidaturas OrganizacaoCandidaturas
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
-  jobs      Jobs[]
 }
 
 model Jobs {
@@ -35,10 +70,10 @@ model Jobs {
 }
 
 model OTPCode {
-  id     String  @id @default(uuid())
-  code   String
-  target String
-  used   Boolean @default(false)
+  id         String  @id @default(uuid())
+  hashedCode String
+  target     String
+  used       Boolean @default(false)
 
   expiresAt DateTime
   createdAt DateTime @default(now())
