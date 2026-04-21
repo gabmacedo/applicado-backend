@@ -14,42 +14,61 @@ export async function registerUserService(
   email: string,
   password: string,
 ) {
-  const emailAlreadyExists = await findUserByEmail(email)
-  if (emailAlreadyExists) throw new Error("E-mail já utilizado.")
+  try {
+    const emailAlreadyExists = await findUserByEmail(email)
+    if (emailAlreadyExists) throw new Error("E-mail já utilizado.")
 
-  const hashedPassword = await hashPassword(password)
+    const hashedPassword = await hashPassword(password)
 
-  return await prisma.user.create({
-    data: {
-      firstName,
-      lastName,
-      email,
-      hashedPassword,
-    },
-  })
+    return await prisma.user.create({
+      data: {
+        firstName,
+        lastName,
+        email,
+        hashedPassword,
+      },
+    })
+  } catch (error) {
+    throw new Error("Erro ao registrar usuário.")
+  }
 }
 
 export async function loginUserService(
   email: string,
   password: string,
 ): Promise<User> {
-  const user = await findUserByEmail(email)
-  if (!user) throw new Error("E-mail ou senha incorretos.")
+  try {
+    const user = await findUserByEmail(email)
+    if (!user) throw new Error("E-mail ou senha incorretos.")
 
-  const passwordMatch = await comparePasswords(password, user.hashedPassword)
-  if (!passwordMatch) throw new Error("E-mail ou senha incorretos.")
+    const passwordMatch = await comparePasswords(password, user.hashedPassword)
+    if (!passwordMatch) throw new Error("E-mail ou senha incorretos.")
 
-  return user
+    return user
+  } catch (error) {
+    throw new Error("Erro ao fazer login.")
+  }
 }
 
 export async function sendEmailOTPService(email: string): Promise<void> {
-  const code = await saveOTPCode(email)
-  await sendEmailOTP(email, code)
+  try {
+    const user = await findUserByEmail(email)
+    if (user) throw new Error("E-mail já registrado.")
+
+    const code = await saveOTPCode(email)
+    await sendEmailOTP(email, code)
+  } catch (error) {
+    throw new Error("Erro ao enviar código de verificação.")
+  }
 }
 
 export async function verifyEmailOTPService(
   target: string, //email
   code: string,
-): Promise<void> {
-  await verifyOTPCode(target, code)
+): Promise<boolean> {
+  try {
+    return await verifyOTPCode(target, code)
+  } catch (error) {
+    throw new Error("Código de verificação inválido ou expirado.")
+  }
 }

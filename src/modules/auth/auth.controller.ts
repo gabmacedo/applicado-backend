@@ -7,6 +7,7 @@ import {
   registerUserService,
   loginUserService,
   sendEmailOTPService,
+  verifyEmailOTPService,
 } from "./auth.service.js"
 
 export async function registerUserController(
@@ -79,7 +80,8 @@ export async function sendEmailOTPController(
   try {
     const { email } = request.body
 
-    if (!email) throw new Error("E-mail é obrigatório.")
+    if (!email)
+      return reply.status(400).send({ error: "E-mail é obrigatório." })
 
     await sendEmailOTPService(email)
 
@@ -90,6 +92,31 @@ export async function sendEmailOTPController(
     if (error instanceof Error) {
       return reply.status(400).send({ error: error.message })
     }
+    return reply.status(500).send({ error: "Erro interno do servidor." })
+  }
+}
+
+export async function verifyEmailOTPController(
+  request: FastifyRequest<{ Body: { email: string; code: string } }>,
+  reply: FastifyReply,
+) {
+  try {
+    const { email, code } = request.body
+
+    if (!email || !code) {
+      return reply
+        .status(400)
+        .send({ error: "E-mail e código são obrigatórios." })
+    }
+
+    const isVerified = await verifyEmailOTPService(email, code)
+
+    if (!isVerified) {
+      return reply.status(400).send({ error: "Código inválido." })
+    }
+
+    return reply.status(200).send({ message: "Código verificado com sucesso." })
+  } catch (error) {
     return reply.status(500).send({ error: "Erro interno do servidor." })
   }
 }
