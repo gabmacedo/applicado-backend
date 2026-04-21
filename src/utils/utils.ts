@@ -10,3 +10,14 @@ export async function comparePasswords(
 ): Promise<boolean> {
   return await compare(password, hashedPassword)
 }
+
+export async function hashOTPCode(code: string): Promise<string> {
+  return await hash(code, 12)
+}
+
+export async function compareOTPCode(
+  code: string,
+  hashedCode: string,
+): Promise<boolean> {
+  return await compare(code, hashedCode)
+}
